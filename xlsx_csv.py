@@ -78,7 +78,10 @@ def convert_excel(file_path):
                     output,
                     index=False,
                     header=(index == 1),
-                    lineterminator="\n"
+                    lineterminator="\n",
+                    quoting=csv.QUOTE_MINIMAL,
+                    quotechar='"',
+                    doublequote=True
                 )
 
                 total_rows += len(df)
