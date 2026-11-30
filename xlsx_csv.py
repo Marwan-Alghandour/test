@@ -2,6 +2,7 @@ import os
 import gc
 import pandas as pd
 import csv
+import re
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import freeze_support
@@ -73,6 +74,9 @@ def convert_excel(file_path):
                     excel,
                     sheet_name=sheet_name
                 )
+
+                # Clean data before exporting
+                df = clean_dataframe(df)
 
                 # Write headers only for the first sheet
                 df.to_csv(
@@ -163,6 +167,25 @@ def find_excel_files(root_dir):
                 excel_files.append(file_path)
 
     return excel_files
+
+
+# =====================================================
+# CLEAN DATA
+# =====================================================
+def clean_dataframe(df):
+
+    # Clean text columns only
+    for col in df.select_dtypes(include=["object", "string"]).columns:
+
+        df[col] = (
+            df[col]
+            .str.replace(r"[\r\n]+", " ", regex=True)
+            .str.replace(r"\t+", " ", regex=True)
+            .str.replace(r"\s+", " ", regex=True)
+            .str.strip()
+        )
+
+    return df
 
 
 # =====================================================
